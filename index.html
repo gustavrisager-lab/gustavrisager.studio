@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio Gustav Risager</title>
+<meta name="description" content="An independent design practice working across objects, spaces and strategic thinking, concerned with the underlying ideas and relationships that give things meaning.">
+<link rel="canonical" href="https://gustavrisager.studio/">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Studio Gustav Risager">
+<meta property="og:title" content="Studio Gustav Risager">
+<meta property="og:description" content="An independent design practice working across objects, spaces and strategic thinking, concerned with the underlying ideas and relationships that give things meaning.">
+<meta property="og:url" content="https://gustavrisager.studio/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/fragment-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/fragment-mono-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Fragment Mono Regular, SIL Open Font License 1.1 (fonts/OFL.txt).
+   The second file holds the extended Latin letters, such as the ē in Blēo. */
+@font-face {
+  font-family: "Fragment Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url(fonts/fragment-mono-latin.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Fragment Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url(fonts/fragment-mono-latin-ext.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Every number below is the pixel value from the Figma design.
+   --px is one pixel at the reader's default text size, so the page
+   follows their browser setting instead of overriding it. */
+:root {
+  --px: calc(1rem / 16);
+  --margin: 14px;   /* page margin, left and right */
+  --gutter: 16px;   /* between columns */
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  height: 100%;
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100%;   /* at least the height of the window, so the name can sit at its bottom */
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--margin);
+  background: #fff;
+  color: #000;
+  font: 400 calc(11 * var(--px)) / calc(15 * var(--px)) "Fragment Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-wrap: break-word;
+}
+
+h1, h2, p, ul, address { margin: 0; padding: 0; font: inherit; }
+ul { list-style: none; }
+/* The underline sits just below the descenders, so it runs unbroken. */
+a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: calc(1 * var(--px));
+  text-underline-offset: calc(3 * var(--px));
+}
+
+/* Everything sits in one block: two of the four columns on a wide
+   window, the full width on a phone. It never gets narrower than 82
+   characters per line while there is room, nor wider than 108. */
+main, header {
+  width: clamp(min(100%, 82ch), 50% - var(--gutter) / 2, 108ch);
+}
+
+main {
+  order: 1;
+  padding: calc(11 * var(--px)) 0 calc(51 * var(--px));
+}
+
+/* One empty line between paragraphs. "pretty" keeps a single word from
+   being left alone on a last line, in browsers that support it. */
+main > p { text-wrap: pretty; }
+main > p + p { margin-top: calc(15 * var(--px)); }
+
+/* Label left, names right. If both cannot fit side by side (below
+   roughly 345px), the label moves above the names. 22ch is the longest
+   label, "Currently working with". */
+section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(22ch, 100%), 1fr));
+  gap: calc(18 * var(--px)) var(--gutter);
+  margin-top: calc(23 * var(--px));
+  line-height: calc(18 * var(--px));
+}
+p + section { margin-top: calc(51 * var(--px)); }
+
+/* The studio name and contact come first in the document, for search
+   engines and screen readers, and are shown last: fixed to the bottom of
+   the window, on white, while the page scrolls underneath. */
+header {
+  order: 2;
+  margin-top: auto;
+  position: sticky;
+  bottom: 0;
+  padding-bottom: calc(15 * var(--px));
+  background: #fff;
+  line-height: calc(18 * var(--px));
+}
+/* Text passing under the name fades to white instead of being cut off. */
+header::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 100%;
+  height: calc(51 * var(--px));
+  background: linear-gradient(rgba(255, 255, 255, 0), #fff);
+  pointer-events: none;
+}
+/* Mail and phone on one line, three characters apart. On a very narrow
+   screen the phone number moves to the next line as a whole. */
+address {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 3ch;
+  font-style: normal;
+}
+address a { white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Studio Gustav Risager</h1>
+  <address>
+    <a href="mailto:mail@gustavrisager.studio">mail@gustavrisager.studio</a>
+    <a href="tel:+4551224994">0045 51224994</a>
+  </address>
+</header>
+
+<main>
+  <p>An independent design practice working across objects, spaces and strategic thinking, concerned with the underlying ideas and relationships that give things meaning.</p>
+  <p>The practice is founded on the belief that meaningful design begins with understanding. Central to the work is an interest in the origins and inherent qualities of things, and how these acquire value and relevance within a particular context and time. Each project is approached through its specific human, cultural, material and practical conditions.</p>
+  <p>Moving between thinking and making, the studio seeks coherence between intention and expression, intuition and reason, material and structure, surface and use. The emphasis is on getting the fundamental things right first, allowing simplicity to emerge through careful consideration and a process of reduction rather than as a predetermined aesthetic. The ambition is to reveal and articulate inherent qualities rather than impose an external identity.</p>
+  <p>The studio initiates its own projects and collaborates with individuals, brands and other practices on the development of concepts, objects, spaces and identities.</p>
+
+  <section aria-labelledby="current">
+    <h2 id="current">Currently working with</h2>
+    <ul role="list">
+      <li>Reform</li>
+      <li>Artikel København</li>
+      <li>Blēo</li>
+      <li>Feld Projects</li>
+      <li>Restaurant Tango</li>
+      <li>Space Between</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="past">
+    <h2 id="past">Past work with</h2>
+    <ul role="list">
+      <li>Bonnetje</li>
+      <li>Common Seating</li>
+      <li>Saks Potts</li>
+      <li>Louis Poulsen</li>
+      <li>Freya Dalsjö</li>
+      <li>Wali Mohammed Barrech</li>
+      <li>Barlby Carlsson</li>
+      <li>Kühl &amp; Han</li>
+    </ul>
+  </section>
+</main>
+
+</body>
+</html>
