@@ -7,6 +7,7 @@ Hjemmesiden for Studio Gustav Risager. Én side i ren HTML og CSS, uden JavaScri
 - `index.html` er hele siden: tekst, lister, kontakt og udseende.
 - `fonts/` er skriften Fragment Mono (SIL Open Font License, se `fonts/OFL.txt`).
 - `favicon.ico` og `apple-touch-icon.png` er ikonet i browserfanen og på telefonens hjemmeskærm: en sort kasse.
+- `CNAME` fortæller GitHub, at siden hører til gustavrisager.studio.
 - `.nojekyll` beder GitHub vise filerne, som de er.
 
 ## Sådan retter du teksten
