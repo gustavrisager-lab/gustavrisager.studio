@@ -86,19 +86,19 @@ body {
 .text p { text-wrap: pretty; }
 .text p + p { margin-top: var(--line); }
 
-/* The lists: label left, names right, one empty line between groups. The
+/* The lists: label left, names right. The
    label column is as wide as the longest label, and at least a third of
    the width, so all the names line up. On a phone the label stands above
    its names. */
 .lists {
   display: grid;
   grid-template-columns: minmax(32.1%, max-content) 1fr;
-  row-gap: var(--line);
+  row-gap: 0;   /* the groups follow each other with no empty line; the label marks where one begins */
 }
 .group { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; }
 .group h2 { white-space: nowrap; padding-right: 2em; }
 @media (max-width: 46em) {
-  .lists { grid-template-columns: 1fr; }
+  .lists { grid-template-columns: 1fr; row-gap: var(--line); }
   .group h2 { white-space: normal; padding-right: 0; }
 }
 
