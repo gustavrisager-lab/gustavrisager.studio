@@ -17,194 +17,238 @@
 <link rel="icon" href="icon.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-/* Every number below is the pixel value from the Figma design, drawn on
-   a frame 1440 wide. --px is one pixel at the reader's default text
-   size, so the page follows their browser setting instead of overriding
-   it. The page margin is 22 (half the 44 of the drawing) and 16 on a
-   phone. */
+/* Two layers lie in the same place. The white one holds the text and the
+   name. The black one holds the lists, mail and phone, and is only seen
+   through a circle.
+   With a mouse, the circle follows the pointer and the pointer itself is
+   hidden. Without a mouse, or without script, the black layer comes after
+   the white one and its round top rises into view as the page scrolls. */
 :root {
   --px: calc(1rem / 16);
-  --margin: clamp(calc(16 * var(--px)), 4vw, calc(22 * var(--px)));
-  --line: calc(20 * var(--px));   /* one line in the lists; the spacing between blocks is a multiple of it */
-  --text-line: calc(22 * var(--px));   /* one line in the text and in the bottom block */
+  --margin: clamp(calc(16 * var(--px)), 4vw, calc(25 * var(--px)));
+  --size: clamp(calc(14 * var(--px)), 1.167vw, calc(16.8 * var(--px)));   /* 30 % under the drawing's 24: 16.8 on a 1440 window, 14 on a phone */
+  --line: calc(var(--size) * 1.3);   /* the drawing has 26 on 24; opened up so the text reads more easily */
 }
-
+/* A line is a whole number of pixels. With a fraction, the rows of the two
+   layers fall between pixels and the browser may round them differently,
+   so the white and the black text sit a pixel apart. */
+@supports (width: round(1.5px, 1px)) {
+  :root { --line: round(calc(var(--size) * 1.3), 1px); }
+}
 *, *::before, *::after { box-sizing: border-box; }
-
-html {
-  height: 100%;
-  color-scheme: light;
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-}
-
-/* Helvetica Neue Medium where the computer has it (Mac, iPhone). Elsewhere
-   Helvetica or Arial, which have no medium weight and show as regular. */
+html { height: 100%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
   margin: 0;
-  min-height: 100%;   /* at least the height of the window, so the name can sit at its bottom */
-  display: flex;
-  flex-direction: column;
-  padding: 0 var(--margin);
   background: #fff;
   color: #000;
-  font: 500 calc(20 * var(--px)) / var(--text-line) "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font: 400 var(--size) / var(--line) "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-wrap: break-word;
 }
-
 h1, h2, p, ul, address { margin: 0; padding: 0; font: inherit; }
 ul { list-style: none; }
-/* Links: an underline a little heavier than the browser's own, to match
-   the weight of the type, drawn unbroken through the descenders. Under
-   the pointer the underline goes and the pointer becomes a ring. The ring
-   is given three times: plain for old browsers, as a drawing for Firefox,
-   and as two pictures (ordinary and sharp screens) for Safari and Chrome. */
+address { font-style: normal; }
 a {
   color: inherit;
   text-decoration: underline;
-  text-decoration-thickness: 0.1em;
   text-underline-offset: 0.16em;
   text-decoration-skip-ink: none;
-  cursor: pointer;
-  cursor: url(ring.svg) 16 16, pointer;
-  cursor: -webkit-image-set(url(ring.png) 1x, url(ring-2x.png) 2x) 16 16, pointer;
+  white-space: nowrap;
 }
 a:hover { text-decoration: none; }
 
-main {
-  order: 1;
-  padding: calc(var(--margin) - 4 * var(--px)) 0 calc(4 * var(--line));
-}
-
-/* The text is two thirds of the window wide. On a window too narrow for
-   that to read well it takes up to 720 instead, and on a phone the full
-   width. One empty line between paragraphs. "pretty" keeps a single word
-   from being left alone on a last line, in browsers that support it. */
-main > p {
-  width: max(66.667vw, min(100%, calc(720 * var(--px))));
-  max-width: 100%;
-  text-wrap: pretty;
-}
-main > p + p { margin-top: var(--text-line); }
-
-/* The lists are set smaller, on a line of 20. Label left, names right,
-   292 from the margin: room for the longest label. A name with a link
-   is underlined. */
-section {
+/* Each layer is at least one window tall: its words at the top, its
+   bottom line at the bottom. */
+.white, .black {
+  min-height: 100vh;
+  min-height: 100svh;
   display: flex;
-  flex-wrap: wrap;
-  row-gap: var(--line);
-  margin-top: calc(2 * var(--line));
-  font-size: calc(14 * var(--px));
-  line-height: var(--line);
+  flex-direction: column;
+  padding: calc(var(--margin) - 3 * var(--px)) var(--margin) calc(var(--margin) - 6 * var(--px));
 }
-p + section { margin-top: calc(38 * var(--px)); }
-h2 { flex: 0 0 calc(292 * var(--px)); }
-ul { flex: 1 1 0; min-width: 0; }
-/* On a phone the label takes the left half and may run over two lines.
-   On a very narrow phone it moves above the names. */
-@media (max-width: 30em) {
-  h2 { flex-basis: 50%; padding-right: 1em; }
-}
-@media (max-width: 21.25em) {
-  h2 { flex-basis: 100%; padding-right: 0; }
-  ul { flex-basis: 100%; }
-  /* The mail address may break here rather than run off the screen. */
-  .contact a { white-space: normal; overflow-wrap: anywhere; }
-}
-
-/* The studio name and contact come first in the document, for search
-   engines and screen readers, and are shown last: fixed to the bottom of
-   the window, on white, while the page scrolls underneath. Name and
-   address on the first line, mail and phone on the second. On a narrow
-   screen each part moves to the next line as a whole. */
-header {
-  order: 2;
+.foot {
   margin-top: auto;
-  position: sticky;
-  bottom: 0;
+  padding-top: var(--line);
   display: flex;
   flex-wrap: wrap;
   column-gap: 0.75em;
-  padding-bottom: calc(var(--margin) + 2 * var(--px));
-  background: #fff;
 }
-/* Text passing under the name fades to white instead of being cut off. */
-header::before {
+.foot > * { white-space: nowrap; }
+
+/* The text: two thirds of the width between the margins, the full width
+   on a phone. */
+.text { width: max(66.667%, min(100%, 30em)); }
+.text p { text-wrap: pretty; }
+.text p + p { margin-top: var(--line); }
+
+/* The lists: label left, names right, one empty line between groups. The
+   label column is as wide as the longest label, and at least a third of
+   the width, so all the names line up. On a phone the label stands above
+   its names. */
+.lists {
+  display: grid;
+  grid-template-columns: minmax(32.1%, max-content) 1fr;
+  row-gap: var(--line);
+}
+.group { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; }
+.group h2 { white-space: nowrap; padding-right: 2em; }
+@media (max-width: 46em) {
+  .lists { grid-template-columns: 1fr; }
+  .group h2 { white-space: normal; padding-right: 0; }
+}
+
+/* Without a mouse: the black layer follows the white one, and its top is
+   the top of a circle one and a half windows wide. */
+.black {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  color: #fff;
+  background: linear-gradient(transparent 75vw, #000 75vw);
+  padding-top: calc(19.1vw + var(--line));
+}
+.black::before {
   content: "";
   position: absolute;
-  inset: auto 0 100%;
-  height: calc(4 * var(--line));
-  background: linear-gradient(rgba(255, 255, 255, 0), #fff);
-  pointer-events: none;
+  z-index: -1;
+  top: 0;
+  left: 50%;
+  width: 150vw;
+  height: 150vw;
+  margin-left: -75vw;
+  border-radius: 50%;
+  background: #000;
 }
-address { display: contents; font-style: normal; }
-.postal, .contact {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 0.75em;
+
+/* With a mouse (the script sets "spot"): both layers fill the window, and
+   the black one is cut to a circle as tall as the window, placed where the
+   script says. The pointer is hidden, except over a link, where it is the
+   ordinary hand. */
+html.spot body { height: 100vh; overflow: hidden; cursor: none; }
+html.spot .white, html.spot .black { position: fixed; inset: 0; min-height: 0; }
+html.spot .black {
+  background: #000;
+  padding-top: calc(var(--margin) - 3 * var(--px));
+  clip-path: circle(50vh at var(--x, -100vh) var(--y, 50vh));
 }
-.contact { flex-basis: 100%; }
-h1, .postal span, a { white-space: nowrap; }
+html.spot .black::before { display: none; }
+html.spot a { cursor: pointer; }
 </style>
 </head>
 <body>
 
-<header>
-  <h1>Studio Gustav Risager</h1>
-  <address>
-    <span class="postal">
-      <span>Værkstedvej 23</span>
-      <span>2500 Valby</span>
-    </span>
-    <span class="contact">
-      <a href="mailto:mail@gustavrisager.studio">mail@gustavrisager.studio</a>
-      <a href="tel:+4551224994">0045 51224994</a>
-    </span>
+<div class="white">
+  <main class="text">
+    <p>A design practice exploring human experience across object, space, communication and strategy, concerned with how new ideas emerge. The approach derives from a deep understanding of what already exists, how we perceive the essential, why and how we add, and what we believe will remain relevant as priorities shift.</p>
+    <p>Central to the practice is an interest in where things come from and how their inherent qualities and meaning evolve through use and over time. Ideas are developed through a continuous exchange between thinking and making. The studio develops its own projects and collaborates with individuals, brands, organisations and other practices.</p>
+  </main>
+  <header class="foot">
+    <h1>Studio Gustav Risager</h1>
+    <span>Værkstedvej 23</span>
+    <span>2500 Valby</span>
+  </header>
+</div>
+
+<div class="black">
+  <div class="lists">
+    <section class="group" aria-labelledby="current">
+      <h2 id="current">Currently working with</h2>
+      <ul role="list">
+        <li><a href="https://www.reformcph.com/">Reform</a></li>
+        <li><a href="https://www.artikelkbh.com">Artikel København</a></li>
+        <li><a href="https://bleocollective.com/">Blēo</a></li>
+        <li><a href="https://feldprojects.com/">Feld</a></li>
+        <li>Restaurant Tango</li>
+        <li><a href="https://www.spacebetween.dk">Space Between</a></li>
+      </ul>
+    </section>
+    <section class="group" aria-labelledby="part">
+      <h2 id="part">Part of Foreningen Værkstedvej 23 with</h2>
+      <ul role="list">
+        <li><a href="https://archivalstudies.net">Archival</a></li>
+        <li><a href="https://ardaaudio.dk">Arda Audio</a></li>
+        <li><a href="https://mssr.works">MSSR</a></li>
+        <li><a href="https://www.vestraworks.dk">Vestra Works</a></li>
+      </ul>
+    </section>
+    <section class="group" aria-labelledby="past">
+      <h2 id="past">Past work with</h2>
+      <ul role="list">
+        <li><a href="https://kuhlandhan.com">Kühl &amp; Han</a></li>
+        <li><a href="https://bonnetje-works.com">Bonnetje</a></li>
+        <li><a href="https://www.instagram.com/commonseating/">Common Seating</a></li>
+        <li><a href="https://www.instagram.com/sakspotts/">Saks Potts</a></li>
+        <li><a href="https://shop.walimohammedbarrech.com">Wali Mohammed Barrech</a></li>
+        <li><a href="https://barlbycarlsson.dk">Barlby Carlsson</a></li>
+      </ul>
+    </section>
+  </div>
+  <address class="foot">
+    <a href="mailto:mail@gustavrisager.studio">mail@gustavrisager.studio</a>
+    <a href="tel:+4551224994">0045 51224994</a>
   </address>
-</header>
+</div>
 
-<main>
-  <p>A design practice exploring human experience across object, space, communication and strategy, concerned with how new ideas emerge. The approach derives from a deep understanding of what already exists, how we perceive the essential, why and how we add, and what we believe will remain relevant as priorities shift.</p>
-  <p>Central to the practice is an interest in where things come from and how their inherent qualities and meaning evolve through use and over time. Ideas are developed through a continuous exchange between thinking and making. The studio develops its own projects and collaborates with individuals, brands, organisations and other practices.</p>
+<script>
+// The circle. It is switched on only for a mouse, and only when both layers
+// fit in the window; otherwise the page stays as it is written above.
+(() => {
+  const root = document.documentElement;
+  const black = document.querySelector('.black');
+  const mouse = matchMedia('(hover: hover) and (pointer: fine)');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  // When the pointer is not on the page the circle is outside the window. It
+  // leaves over the edge the pointer left by, and comes in over the edge the
+  // pointer enters by.
+  const outside = (x, y) => {
+    const r = innerHeight / 2 + 20, d = [x, innerWidth - x, y, innerHeight - y], i = d.indexOf(Math.min(...d));
+    return [{x: -r, y}, {x: innerWidth + r, y}, {x, y: -r}, {x, y: innerHeight + r}][i];
+  };
+  let on = false, away = true, at = {x: 0, y: 0}, to = {x: 0, y: 0}, frame = 0;
 
-  <section aria-labelledby="current">
-    <h2 id="current">Currently working with</h2>
-    <ul role="list">
-      <li><a href="https://www.reformcph.com/">Reform</a></li>
-      <li><a href="https://www.artikelkbh.com">Artikel København</a></li>
-      <li><a href="https://bleocollective.com/">Blēo</a></li>
-      <li><a href="https://feldprojects.com/">Feld</a></li>
-      <li>Restaurant Tango</li>
-      <li><a href="https://www.spacebetween.dk">Space Between</a></li>
-    </ul>
-  </section>
+  // Both layers fit when their bottom lines are still inside the window.
+  const fits = () => [...document.querySelectorAll('.foot')].every(f => f.getBoundingClientRect().bottom <= innerHeight + 0.5);
+  const draw = () => { black.style.setProperty('--x', at.x + 'px'); black.style.setProperty('--y', at.y + 'px'); };
+  // The circle closes a part of the distance to the pointer in each frame, so
+  // it has a little weight. The part is reckoned from the time that has
+  // passed, so it moves the same on a fast screen as on an ordinary one.
+  const SOFT = 35;   // milliseconds; higher is heavier, 0 is locked to the pointer
+  let last = 0;
+  const step = now => {
+    const k = calm.matches ? 1 : 1 - Math.exp(-Math.min(now - last, 50) / SOFT);
+    last = now;
+    at.x += (to.x - at.x) * k; at.y += (to.y - at.y) * k;
+    draw();
+    frame = Math.abs(to.x - at.x) + Math.abs(to.y - at.y) > 0.3 ? requestAnimationFrame(step) : 0;
+  };
+  const go = (x, y) => { to = {x, y}; if (!frame) { last = performance.now() - 16; frame = requestAnimationFrame(step); } };
+  const mode = () => {
+    root.classList.toggle('spot', mouse.matches);
+    if (mouse.matches && !fits()) root.classList.remove('spot');
+    const now = root.classList.contains('spot');
+    if (now && !on) { away = true; at = outside(innerWidth, innerHeight / 2); to = {...at}; draw(); }
+    on = now;
+  };
 
-  <section aria-labelledby="part">
-    <h2 id="part">Part of Foreningen Værkstedvej 23 with</h2>
-    <ul role="list">
-      <li><a href="https://archivalstudies.net">Archival</a></li>
-      <li><a href="https://ardaaudio.dk">Arda Audio</a></li>
-      <li><a href="https://mssr.works">MSSR</a></li>
-      <li><a href="https://www.vestraworks.dk">Vestra Works</a></li>
-    </ul>
-  </section>
-
-  <section aria-labelledby="past">
-    <h2 id="past">Past work with</h2>
-    <ul role="list">
-      <li><a href="https://kuhlandhan.com">Kühl &amp; Han</a></li>
-      <li><a href="https://bonnetje-works.com">Bonnetje</a></li>
-      <li><a href="https://www.instagram.com/commonseating/">Common Seating</a></li>
-      <li><a href="https://www.instagram.com/sakspotts/">Saks Potts</a></li>
-      <li><a href="https://shop.walimohammedbarrech.com">Wali Mohammed Barrech</a></li>
-      <li><a href="https://barlbycarlsson.dk">Barlby Carlsson</a></li>
-    </ul>
-  </section>
-</main>
-
+  // Follow the pointer everywhere, also across the links.
+  addEventListener('pointermove', e => {
+    if (!on || e.pointerType !== 'mouse') return;
+    if (away) { away = false; at = outside(e.clientX, e.clientY); }
+    go(e.clientX, e.clientY);
+  });
+  // When the pointer leaves the page, follow it out.
+  root.addEventListener('mouseleave', e => { if (on) { away = true; const o = outside(e.clientX, e.clientY); go(o.x, o.y); } });
+  // With the keyboard: bring the circle to the link that has focus.
+  document.addEventListener('focusin', e => {
+    const a = e.target.closest && e.target.closest('.black a');
+    if (on && a) { away = false; const b = a.getBoundingClientRect(); go(b.left + b.width / 2, b.top + b.height / 2); }
+  });
+  addEventListener('resize', mode);
+  mouse.addEventListener('change', mode);
+  mode();
+})();
+</script>
 </body>
 </html>
