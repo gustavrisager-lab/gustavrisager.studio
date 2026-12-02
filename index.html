@@ -95,30 +95,38 @@ body {
 .group + .group { margin-top: var(--line); }
 
 /* Without a mouse, on a phone (the script sets "fade"): the same two layers
-   as with a mouse, standing still in the same place. One line at the top
-   (the name and address in the one, mail and phone in the other) and under
-   it the words (the text in the one, the lists in the other). The first
-   layer is black, the second white, and nothing moves when the page is
-   scrolled: the background goes from white to black by exactly as much as
-   it has been scrolled. Over the first half of the way the first layer
-   fades out, over the second half the second fades in, so the two are
-   never read on top of each other; in the middle the screen is plain
-   grey. The page is made 1.7 screens tall to give the scroll its length. */
+   as with a mouse, standing still in the same place. The words at the top
+   (the text in the one layer, the lists in the other) and one line at the
+   bottom (the name and address in the one, mail and phone in the other).
+   Nothing moves when the page is scrolled. A short scroll, --throw long,
+   takes the background from white to black; over its first half the first
+   layer fades out, over its second half the second fades in. The scroll
+   comes to rest only at one end or the other, so it works as a switch.
+
+   The layers are as tall as the screen is when the page opens (svh), and
+   are measured from the top. So the bottom line does not jump when the
+   phone's address bar folds away during the scroll. */
+html.fade { scroll-snap-type: y mandatory; }
 html.fade, html.fade body { background: rgb(var(--grey, 255) var(--grey, 255) var(--grey, 255)); }
-html.fade body { display: block; padding: 0; height: 170vh; height: 170lvh; }
+html.fade body { display: block; position: relative; padding: 0; height: calc(100vh + var(--throw, 100px)); height: calc(100lvh + var(--throw, 100px)); }
+html.fade body::before, html.fade body::after { content: ""; position: absolute; left: 0; width: 1px; height: 1px; scroll-snap-align: start; }
+html.fade body::before { top: 0; }
+html.fade body::after { top: var(--throw, 100px); }
 html.fade .white, html.fade .black {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100vh;
+  height: 100svh;
   display: flex;
   flex-direction: column;
-  padding: calc(var(--margin) - 3 * var(--px)) var(--margin) 0;
+  padding: calc(var(--margin) - 3 * var(--px)) var(--margin) calc(var(--margin) - 6 * var(--px));
 }
 html.fade .white { opacity: var(--out, 1); }
 html.fade .black { opacity: var(--in, 0); }
-/* --head is the height of the taller of the two top lines, so the text and
-   the lists begin at the same height even if one top line takes two lines. */
-html.fade .white .foot, html.fade .black .foot { order: 1; margin: 0; min-height: var(--head, 0px); align-content: start; }
-html.fade .text, html.fade .lists { order: 2; margin: var(--line) 0 0; }
+html.fade .text, html.fade .lists { order: 1; margin: 0; }
+html.fade .white .foot, html.fade .black .foot { order: 2; margin: auto 0 0; }
 /* The second layer cannot be pressed until it is the one that shows
    ("far": past the middle), so no unseen link is hit by accident. */
 html.fade .black { color: #fff; pointer-events: none; }
@@ -232,6 +240,8 @@ html.spot .foot a:last-child::before { right: -30px; }
 
   // Both layers fit when the text and the lists end inside the window.
   const fits = () => [...document.querySelectorAll('.text, .lists')].every(f => f.getBoundingClientRect().bottom <= innerHeight + 0.5);
+  // On a phone: the text and the lists must end above the bottom lines.
+  const fitsAbove = () => { const top = Math.min(...[...document.querySelectorAll('.foot')].map(f => f.getBoundingClientRect().top)); return [...document.querySelectorAll('.text, .lists')].every(b => b.getBoundingClientRect().bottom + 8 <= top); };
   const draw = () => { black.style.setProperty('--x', at.x + 'px'); black.style.setProperty('--y', at.y + 'px'); };
   // The circle closes a part of the distance to the pointer in each frame, so
   // it has a little weight. The part is reckoned from the time that has
@@ -246,10 +256,11 @@ html.spot .foot a:last-child::before { right: -30px; }
     frame = Math.abs(to.x - at.x) + Math.abs(to.y - at.y) > 0.3 ? requestAnimationFrame(step) : 0;
   };
   const go = (x, y) => { to = {x, y}; if (!frame) { last = performance.now() - 16; frame = requestAnimationFrame(step); } };
-  // How far the page has been scrolled, as a grey from white (top) to black (bottom).
+  // How far the short scroll has come, as a grey from white (top) to black.
+  const THROW = 100;   // pixels of scroll from one layer to the other
+  root.style.setProperty('--throw', THROW + 'px');
   const shade = () => {
-    const max = root.scrollHeight - innerHeight;
-    const part = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+    const part = Math.min(1, Math.max(0, scrollY / THROW));
     root.style.setProperty('--grey', Math.round(255 * (1 - part)));
     root.style.setProperty('--out', Math.max(0, 1 - 2 * part).toFixed(3));
     root.style.setProperty('--in', Math.max(0, 2 * part - 1).toFixed(3));
@@ -261,10 +272,8 @@ html.spot .foot a:last-child::before { right: -30px; }
     if (mouse.matches && !fits()) root.classList.remove('spot');
     const now = root.classList.contains('spot');
     // Without a mouse: the two layers on top of each other, if they fit the screen.
-    root.style.removeProperty('--head');
     root.classList.toggle('fade', !now);
-    if (!now) root.style.setProperty('--head', Math.max(...[...document.querySelectorAll('.foot')].map(f => f.getBoundingClientRect().height)) + 'px');
-    if (!now && !fits()) root.classList.remove('fade');
+    if (!now && !fitsAbove()) root.classList.remove('fade');
     shade();
     if (now && !on) { away = true; at = outside(innerWidth, innerHeight / 2); to = {...at}; draw(); }
     on = now;
