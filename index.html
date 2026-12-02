@@ -4,47 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Studio Gustav Risager</title>
-<meta name="description" content="A design practice exploring human experience across object, space, communication and strategy.">
+<meta name="description" content="A design practice exploring human experience across object, space, communication and strategy, concerned with how new ideas emerge.">
 <link rel="canonical" href="https://gustavrisager.studio/">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Studio Gustav Risager">
 <meta property="og:title" content="Studio Gustav Risager">
-<meta property="og:description" content="A design practice exploring human experience across object, space, communication and strategy.">
+<meta property="og:description" content="A design practice exploring human experience across object, space, communication and strategy, concerned with how new ideas emerge.">
 <meta property="og:url" content="https://gustavrisager.studio/">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="icon.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preload" href="fonts/fragment-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/fragment-mono-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* Fragment Mono Regular, SIL Open Font License 1.1 (fonts/OFL.txt).
-   The second file holds the extended Latin letters, such as the ē in Blēo. */
-@font-face {
-  font-family: "Fragment Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: block;
-  src: url(fonts/fragment-mono-latin.woff2) format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Fragment Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: block;
-  src: url(fonts/fragment-mono-latin-ext.woff2) format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-/* Every number below is the pixel value from the Figma design.
-   --px is one pixel at the reader's default text size, so the page
-   follows their browser setting instead of overriding it. */
+/* Every number below is the pixel value from the Figma design, drawn on
+   a frame 1440 wide. --px is one pixel at the reader's default text
+   size, so the page follows their browser setting instead of overriding
+   it. The page margin is 44 on a wide window and shrinks with the
+   window, down to 16 on a phone. */
 :root {
   --px: calc(1rem / 16);
-  --margin: 14px;   /* page margin, left and right */
-  --gutter: 16px;   /* between columns */
+  --margin: clamp(calc(16 * var(--px)), 4vw, calc(44 * var(--px)));
+  --line: calc(20 * var(--px));   /* one line; all spacing is a multiple of it */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -56,6 +37,7 @@ html {
   text-size-adjust: 100%;
 }
 
+/* Helvetica where the computer has it (Mac, iPhone), Arial elsewhere. */
 body {
   margin: 0;
   min-height: 100%;   /* at least the height of the window, so the name can sit at its bottom */
@@ -64,7 +46,7 @@ body {
   padding: 0 var(--margin);
   background: #fff;
   color: #000;
-  font: 400 calc(11 * var(--px)) / calc(15 * var(--px)) "Fragment Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font: 400 calc(20 * var(--px)) / var(--line) Helvetica, Arial, sans-serif;
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -77,69 +59,72 @@ ul { list-style: none; }
 a {
   color: inherit;
   text-decoration: underline;
-  text-decoration-thickness: calc(1 * var(--px));
-  text-underline-offset: calc(3 * var(--px));
-}
-
-/* Everything sits in one block: two of the four columns on a wide
-   window, the full width on a phone. It never gets narrower than 82
-   characters per line while there is room, nor wider than 108. */
-main, header {
-  width: clamp(min(100%, 82ch), 50% - var(--gutter) / 2, 108ch);
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.15em;
 }
 
 main {
   order: 1;
-  padding: calc(11 * var(--px)) 0 calc(51 * var(--px));
+  padding: calc(var(--margin) - 4 * var(--px)) 0 calc(2 * var(--line));
 }
 
-/* One empty line between paragraphs. "pretty" keeps a single word from
-   being left alone on a last line, in browsers that support it. */
-main > p { text-wrap: pretty; }
-main > p + p { margin-top: calc(15 * var(--px)); }
+/* The text is two thirds of the 1440 frame wide and never wider, so the
+   lines stay readable on a large screen. One empty line between
+   paragraphs. "pretty" keeps a single word from being left alone on a
+   last line, in browsers that support it. */
+main > p {
+  max-width: calc(960 * var(--px));
+  text-wrap: pretty;
+}
+main > p + p { margin-top: var(--line); }
 
-/* Label left, names right. If both cannot fit side by side (below
-   roughly 345px), the label moves above the names. 22ch is the longest
-   label, "Currently working with". */
+/* The lists are set smaller, on the same line height. Label left, names
+   right, 184 from the margin. If both cannot fit side by side (a very
+   narrow phone), the label moves above the names. */
 section {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(22ch, 100%), 1fr));
-  gap: calc(18 * var(--px)) var(--gutter);
-  margin-top: calc(23 * var(--px));
-  line-height: calc(18 * var(--px));
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: var(--line);
+  margin-top: calc(2 * var(--line));
+  font-size: calc(14 * var(--px));
 }
-p + section { margin-top: calc(51 * var(--px)); }
+p + section { margin-top: calc(38 * var(--px)); }
+h2 { flex: 0 0 calc(184 * var(--px)); }
+ul { flex: 1 1 calc(150 * var(--px)); }
 
 /* The studio name and contact come first in the document, for search
    engines and screen readers, and are shown last: fixed to the bottom of
-   the window, on white, while the page scrolls underneath. */
+   the window, on white, while the page scrolls underneath. Name and
+   address on the first line, mail and phone on the second. On a narrow
+   screen each part moves to the next line as a whole. */
 header {
   order: 2;
   margin-top: auto;
   position: sticky;
   bottom: 0;
-  padding-bottom: calc(15 * var(--px));
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.75em;
+  padding-bottom: calc(var(--margin) + 2 * var(--px));
   background: #fff;
-  line-height: calc(18 * var(--px));
 }
 /* Text passing under the name fades to white instead of being cut off. */
 header::before {
   content: "";
   position: absolute;
   inset: auto 0 100%;
-  height: calc(51 * var(--px));
+  height: calc(2 * var(--line));
   background: linear-gradient(rgba(255, 255, 255, 0), #fff);
   pointer-events: none;
 }
-/* Mail and phone on one line, three characters apart. On a very narrow
-   screen the phone number moves to the next line as a whole. */
-address {
+address { display: contents; font-style: normal; }
+.postal, .contact {
   display: flex;
   flex-wrap: wrap;
-  column-gap: 3ch;
-  font-style: normal;
+  column-gap: 0.75em;
 }
-address a { white-space: nowrap; }
+.contact { flex-basis: 100%; }
+h1, .postal span, a { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -147,17 +132,20 @@ address a { white-space: nowrap; }
 <header>
   <h1>Studio Gustav Risager</h1>
   <address>
-    <a href="mailto:mail@gustavrisager.studio">mail@gustavrisager.studio</a>
-    <a href="tel:+4551224994">0045 51224994</a>
+    <span class="postal">
+      <span>Værkstedvej 23</span>
+      <span>2500 Valby</span>
+    </span>
+    <span class="contact">
+      <a href="mailto:mail@gustavrisager.studio">mail@gustavrisager.studio</a>
+      <a href="tel:+4551224994">0045 51224994</a>
+    </span>
   </address>
 </header>
 
 <main>
-  <p>A design practice exploring human experience across object, space, communication and strategy.</p>
-  <p>The work is concerned with how new ideas emerge from a deep understanding of what already exists, how we perceive it, what is essential, why and how we add, and what we believe will remain relevant as priorities shift.</p>
-  <p>Central to the practice is an interest in where things come from and how their inherent qualities and meaning evolve through use and over time. Ideas are developed through a continuous exchange between thinking and making.</p>
-  <p>The studio develops its own projects and collaborates with individuals, brands, organisations and other practices.</p>
-  <p>Part of Foreningen Værkstedvej 23.</p>
+  <p>A design practice exploring human experience across object, space, communication and strategy, concerned with how new ideas emerge. The approach derives from a deep understanding of what already exists, how we perceive the essential, why and how we add, and what we believe will remain relevant as priorities shift.</p>
+  <p>Central to the practice is an interest in where things come from and how their inherent qualities and meaning evolve through use and over time. Ideas are developed through a continuous exchange between thinking and making. The studio develops its own projects and collaborates with individuals, brands, organisations and other practices.</p>
 
   <section aria-labelledby="current">
     <h2 id="current">Currently working with</h2>
