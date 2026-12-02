@@ -21,8 +21,8 @@
    name. The black one holds the lists, mail and phone, and is only seen
    through a circle.
    With a mouse, the circle follows the pointer and the pointer itself is
-   hidden. Without a mouse, or without script, the black layer comes after
-   the white one and its round top rises into view as the page scrolls. */
+   hidden. Without a mouse, or without script, there is no circle: the
+   page is plain black on white. */
 :root {
   --px: calc(1rem / 16);
   --margin: clamp(calc(16 * var(--px)), 4vw, calc(25 * var(--px)));
@@ -60,22 +60,23 @@ a {
 }
 a:hover { text-decoration: none; }
 
-/* Each layer is at least one window tall: its words at the top, its
-   bottom line at the bottom. */
-.white, .black {
+/* Without a mouse (a phone), or without script: one plain page, black on
+   white. The text, then the lists, and at the bottom the name and address
+   with mail and phone under them. The two layers are not boxes here; their
+   contents are simply laid out one after the other. */
+body {
   min-height: 100vh;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
   padding: calc(var(--margin) - 3 * var(--px)) var(--margin) calc(var(--margin) - 6 * var(--px));
 }
-.foot {
-  margin-top: auto;
-  padding-top: var(--line);
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 0.75em;
-}
+.white, .black { display: contents; }
+.text { order: 1; }
+.lists { order: 2; margin-top: calc(2 * var(--line)); }
+.white .foot { order: 3; margin-top: auto; padding-top: calc(2 * var(--line)); }
+.black .foot { order: 4; }
+.foot { display: flex; flex-wrap: wrap; column-gap: 0.75em; }
 .foot > * { white-space: nowrap; }
 
 /* The text: two thirds of the width between the margins, the full width
@@ -100,41 +101,25 @@ a:hover { text-decoration: none; }
   .group h2 { white-space: normal; padding-right: 0; }
 }
 
-/* Without a mouse: the black layer follows the white one, and its top is
-   the top of a circle one and a half windows wide. */
-.black {
-  position: relative;
-  isolation: isolate;
-  overflow-x: clip;
-  color: #fff;
-  background: linear-gradient(transparent 75vw, #000 75vw);
-  padding-top: calc(19.1vw + var(--line));
-}
-.black::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  top: 0;
-  left: 50%;
-  width: 150vw;
-  height: 150vw;
-  margin-left: -75vw;
-  border-radius: 50%;
-  background: #000;
-}
-
 /* With a mouse (the script sets "spot"): both layers fill the window, and
    the black one is cut to a circle as tall as the window, placed where the
    script says. The pointer is hidden, except over a link, where it is the
    ordinary hand. */
-html.spot body { height: 100vh; overflow: hidden; cursor: none; }
-html.spot .white, html.spot .black { position: fixed; inset: 0; min-height: 0; }
+html.spot body { display: block; height: 100vh; min-height: 0; padding: 0; overflow: hidden; cursor: none; }
+html.spot .white, html.spot .black {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--margin) - 3 * var(--px)) var(--margin) calc(var(--margin) - 6 * var(--px));
+}
+html.spot .lists { margin-top: 0; }
+html.spot .foot { margin-top: auto; padding-top: var(--line); }
 html.spot .black {
   background: #000;
-  padding-top: calc(var(--margin) - 3 * var(--px));
+  color: #fff;
   clip-path: circle(50vh at var(--x, -100vh) var(--y, 50vh));
 }
-html.spot .black::before { display: none; }
 html.spot a { cursor: pointer; }
 </style>
 </head>
