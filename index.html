@@ -50,15 +50,15 @@ body {
 h1, h2, p, ul, address { margin: 0; padding: 0; font: inherit; }
 ul { list-style: none; }
 address { font-style: normal; }
+/* Links look like the rest of the text, with no underline. Under the
+   pointer they fade quickly to 70 %. */
 a {
   color: inherit;
-  text-decoration: underline;
-  text-decoration-thickness: 0.045em;   /* thinner than the browser's own; one screen pixel on a sharp screen */
-  text-underline-offset: 0.16em;
-  text-decoration-skip-ink: none;
+  text-decoration: none;
   white-space: nowrap;
+  transition: opacity 0.12s linear;
 }
-a:hover { text-decoration: none; }
+a:hover { opacity: 0.7; }
 
 /* Without a mouse (a phone), or without script: one plain page, black on
    white. The text, then the lists, and at the bottom the name and address
