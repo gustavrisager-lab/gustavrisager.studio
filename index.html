@@ -72,34 +72,15 @@ a:hover { opacity: 0.6; }
    with mail and phone under them. The two layers are not boxes here; their
    contents are simply laid out one after the other. */
 body {
-  --top: calc(var(--margin) - 3 * var(--px));
-  --bottom: calc(var(--margin) - 6 * var(--px));
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  /* The text takes most of the first screen. The second part is exactly one
-     screen tall (the tall screen, when the phone's address bar has folded
-     away): the lists at its top, the bottom lines at its bottom. So at the
-     end of the page "Currently working with" stands at the top of the
-     screen, with the same margin as the text had. */
-  grid-template-rows: minmax(70vh, auto) 100vh;
-  grid-template-rows: minmax(70svh, auto) 100lvh;
-  padding: 0 var(--margin);
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--margin) - 3 * var(--px)) var(--margin) calc(var(--margin) - 6 * var(--px));
 }
 .white, .black { display: contents; }
-.text { grid-area: 1 / 1; padding-top: var(--top); }
-.lists, .foot { grid-area: 2 / 1; }
-.lists { align-self: start; padding-top: var(--top); }
-/* Mail and phone on the last line, the name and address on the line above. */
-.black .foot { align-self: end; padding-bottom: var(--bottom); }
-.white .foot { align-self: end; margin-bottom: calc(var(--line) + var(--bottom)); }
-/* A screen too low for that (a phone on its side): everything simply in a row. */
-@media (max-height: 34em) {
-  body { display: flex; flex-direction: column; }
-  .text { order: 1; }
-  .lists { order: 2; padding-top: calc(2 * var(--line)); padding-bottom: calc(2 * var(--line)); }
-  .white .foot { order: 3; margin-bottom: 0; }
-  .black .foot { order: 4; }
-}
+.white .foot { order: 1; }
+.text { order: 2; margin-top: var(--line); }
+.lists { order: 3; margin-top: calc(2 * var(--line)); }
+.black .foot { order: 4; margin-top: calc(2 * var(--line)); }
 .foot { display: flex; flex-wrap: wrap; column-gap: 0.75em; }
 .foot > * { white-space: nowrap; }
 
@@ -113,12 +94,35 @@ body {
    above its names, one empty line between the groups. */
 .group + .group { margin-top: var(--line); }
 
-/* Without a mouse (the script sets "fade"): the lists and the bottom lines
-   are white, so at the top of the page they cannot be seen. The page's
-   background goes from white to black as it is scrolled, by exactly as
-   much as it has been scrolled, and the white words come out. */
+/* Without a mouse, on a phone (the script sets "fade"): the same two layers
+   as with a mouse, standing still in the same place. One line at the top
+   (the name and address in the one, mail and phone in the other) and under
+   it the words (the text in the one, the lists in the other). The first
+   layer is black, the second white, and nothing moves when the page is
+   scrolled: the background goes from white to black by exactly as much as
+   it has been scrolled. Over the first half of the way the first layer
+   fades out, over the second half the second fades in, so the two are
+   never read on top of each other; in the middle the screen is plain
+   grey. The page is made 1.7 screens tall to give the scroll its length. */
 html.fade, html.fade body { background: rgb(var(--grey, 255) var(--grey, 255) var(--grey, 255)); }
-html.fade .lists, html.fade .foot { color: #fff; }
+html.fade body { display: block; padding: 0; height: 170vh; height: 170lvh; }
+html.fade .white, html.fade .black {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--margin) - 3 * var(--px)) var(--margin) 0;
+}
+html.fade .white { opacity: var(--out, 1); }
+html.fade .black { opacity: var(--in, 0); }
+/* --head is the height of the taller of the two top lines, so the text and
+   the lists begin at the same height even if one top line takes two lines. */
+html.fade .white .foot, html.fade .black .foot { order: 1; margin: 0; min-height: var(--head, 0px); align-content: start; }
+html.fade .text, html.fade .lists { order: 2; margin: var(--line) 0 0; }
+/* The second layer cannot be pressed until it is the one that shows
+   ("far": past the middle), so no unseen link is hit by accident. */
+html.fade .black { color: #fff; pointer-events: none; }
+html.fade.far .black { pointer-events: auto; }
 
 /* With a mouse (the script sets "spot"): both layers fill the window, and
    the black one is cut to a circle as tall as the window, placed where the
@@ -247,13 +251,20 @@ html.spot .foot a:last-child::before { right: -30px; }
     const max = root.scrollHeight - innerHeight;
     const part = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
     root.style.setProperty('--grey', Math.round(255 * (1 - part)));
+    root.style.setProperty('--out', Math.max(0, 1 - 2 * part).toFixed(3));
+    root.style.setProperty('--in', Math.max(0, 2 * part - 1).toFixed(3));
+    root.classList.toggle('far', part > 0.5);
   };
   addEventListener('scroll', shade, {passive: true});
   const mode = () => {
     root.classList.toggle('spot', mouse.matches);
     if (mouse.matches && !fits()) root.classList.remove('spot');
     const now = root.classList.contains('spot');
-    root.classList.toggle('fade', !now && root.scrollHeight > innerHeight + 1);
+    // Without a mouse: the two layers on top of each other, if they fit the screen.
+    root.style.removeProperty('--head');
+    root.classList.toggle('fade', !now);
+    if (!now) root.style.setProperty('--head', Math.max(...[...document.querySelectorAll('.foot')].map(f => f.getBoundingClientRect().height)) + 'px');
+    if (!now && !fits()) root.classList.remove('fade');
     shade();
     if (now && !on) { away = true; at = outside(innerWidth, innerHeight / 2); to = {...at}; draw(); }
     on = now;
