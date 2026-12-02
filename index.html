@@ -113,6 +113,13 @@ body {
    above its names, one empty line between the groups. */
 .group + .group { margin-top: var(--line); }
 
+/* Without a mouse (the script sets "fade"): the lists and the bottom lines
+   are white, so at the top of the page they cannot be seen. The page's
+   background goes from white to black as it is scrolled, by exactly as
+   much as it has been scrolled, and the white words come out. */
+html.fade, html.fade body { background: rgb(var(--grey, 255) var(--grey, 255) var(--grey, 255)); }
+html.fade .lists, html.fade .foot { color: #fff; }
+
 /* With a mouse (the script sets "spot"): both layers fill the window, and
    the black one is cut to a circle as tall as the window, placed where the
    script says. The pointer is hidden, except over a link, where it is the
@@ -235,10 +242,19 @@ html.spot .foot a:last-child::before { right: -30px; }
     frame = Math.abs(to.x - at.x) + Math.abs(to.y - at.y) > 0.3 ? requestAnimationFrame(step) : 0;
   };
   const go = (x, y) => { to = {x, y}; if (!frame) { last = performance.now() - 16; frame = requestAnimationFrame(step); } };
+  // How far the page has been scrolled, as a grey from white (top) to black (bottom).
+  const shade = () => {
+    const max = root.scrollHeight - innerHeight;
+    const part = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+    root.style.setProperty('--grey', Math.round(255 * (1 - part)));
+  };
+  addEventListener('scroll', shade, {passive: true});
   const mode = () => {
     root.classList.toggle('spot', mouse.matches);
     if (mouse.matches && !fits()) root.classList.remove('spot');
     const now = root.classList.contains('spot');
+    root.classList.toggle('fade', !now && root.scrollHeight > innerHeight + 1);
+    shade();
     if (now && !on) { away = true; at = outside(innerWidth, innerHeight / 2); to = {...at}; draw(); }
     on = now;
   };
