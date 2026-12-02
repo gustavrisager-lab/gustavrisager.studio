@@ -166,8 +166,8 @@ html.spot .echo {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  background: #808080;
-  background: color-mix(in srgb, var(--ink) 50%, #fff);
+  background: #a6a6a6;
+  background: color-mix(in srgb, var(--ink) 35%, #fff);
   opacity: var(--left, 0);
   clip-path: circle(75vh at var(--x, -150vh) var(--y, 50vh));
 }
@@ -263,7 +263,7 @@ html.spot .foot a:last-child::before { right: -30px; }
   // it has a little weight. The part is reckoned from the time that has
   // passed, so it moves the same on a fast screen as on an ordinary one.
   const SOFT = 35;   // milliseconds; higher is heavier, 0 is locked to the pointer
-  const FADE = 500;   // milliseconds the shadow takes to fade away
+  const FADE = 1000;   // milliseconds the shadow takes to fade away
   const echo = document.createElement('div');
   echo.className = 'echo'; echo.setAttribute('aria-hidden', 'true');
   document.body.insertBefore(echo, black);
