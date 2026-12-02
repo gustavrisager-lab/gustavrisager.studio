@@ -263,7 +263,7 @@ html.spot .foot a:last-child::before { right: -30px; }
   // it has a little weight. The part is reckoned from the time that has
   // passed, so it moves the same on a fast screen as on an ordinary one.
   const SOFT = 35;   // milliseconds; higher is heavier, 0 is locked to the pointer
-  const FADE = 320;   // milliseconds the shadow takes to fade away
+  const FADE = 500;   // milliseconds the shadow takes to fade away
   const echo = document.createElement('div');
   echo.className = 'echo'; echo.setAttribute('aria-hidden', 'true');
   document.body.insertBefore(echo, black);
