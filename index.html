@@ -27,6 +27,7 @@
   --px: calc(1rem / 16);
   --margin: clamp(calc(16 * var(--px)), 4vw, calc(25 * var(--px)));
   --size: clamp(calc(14 * var(--px)), 1.167vw, calc(16.8 * var(--px)));   /* 30 % under the drawing's 24: 16.8 on a 1440 window, 14 on a phone */
+  --ink: #000;   /* the one colour: the text, and the circle */
   --line: calc(var(--size) * 1.3);   /* the drawing has 26 on 24; opened up so the text reads more easily */
 }
 /* A line is a whole number of pixels. With a fraction, the rows of the two
@@ -40,7 +41,7 @@ html { height: 100%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
   margin: 0;
   background: #fff;
-  color: #000;
+  color: var(--ink);
   font: 400 var(--size) / var(--line) "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
@@ -116,7 +117,7 @@ html.spot .white, html.spot .black {
 html.spot .lists { margin-top: 0; }
 html.spot .foot { margin-top: auto; padding-top: var(--line); }
 html.spot .black {
-  background: #000;
+  background: var(--ink);
   color: #fff;
   clip-path: circle(50vh at var(--x, -100vh) var(--y, 50vh));
 }
@@ -130,11 +131,24 @@ html.spot a::before { content: ""; position: absolute; inset: -2px -30px; }
 html.spot .foot a::before { inset: -30px -6px -19px; }
 html.spot .foot a:first-child::before { left: -25px; }
 html.spot .foot a:last-child::before { right: -30px; }
+/* The colour chooser, top right, only with a mouse: 1 is black, 2 an iron
+   oxide red, 3 a soot black. It stands in both layers, so it reads in the
+   colour outside the circle and in white inside it. The keys 1, 2 and 3
+   do the same. */
+.try { display: none; }
+html.spot .try { display: flex; gap: 1em; position: absolute; top: calc(var(--margin) - 3 * var(--px)); right: var(--margin); }
+.try button { all: unset; cursor: pointer; opacity: 0.4; padding: 0 0.3em; margin: 0 -0.3em; }
+.try button[aria-pressed="true"] { opacity: 1; }
 </style>
 </head>
 <body>
 
 <div class="white">
+  <div class="try" role="group" aria-label="Colour">
+    <button data-ink="#000000" aria-pressed="true" aria-label="Black">1</button>
+    <button data-ink="#6e2a1e" aria-pressed="false" aria-label="Iron oxide red">2</button>
+    <button data-ink="#1e1b18" aria-pressed="false" aria-label="Soot black">3</button>
+  </div>
   <main class="text">
     <p>A design practice exploring human experience across object, space, communication and strategy, concerned with how new ideas emerge. The approach derives from a deep understanding of what already exists, how we perceive the essential, why and how we add, and what we believe will remain relevant as priorities shift.</p>
     <p>Central to the practice is an interest in where things come from and how their inherent qualities and meaning evolve through use and over time. Ideas are developed through a continuous exchange between thinking and making. The studio develops its own projects and collaborates with individuals, brands, organisations and other practices.</p>
@@ -147,6 +161,11 @@ html.spot .foot a:last-child::before { right: -30px; }
 </div>
 
 <div class="black">
+  <div class="try" aria-hidden="true">
+    <button tabindex="-1" data-ink="#000000" aria-pressed="true" aria-label="Black">1</button>
+    <button tabindex="-1" data-ink="#6e2a1e" aria-pressed="false" aria-label="Iron oxide red">2</button>
+    <button tabindex="-1" data-ink="#1e1b18" aria-pressed="false" aria-label="Soot black">3</button>
+  </div>
   <div class="lists">
     <section class="group" aria-labelledby="current">
       <h2 id="current">Currently working with</h2>
@@ -186,6 +205,15 @@ html.spot .foot a:last-child::before { right: -30px; }
   </address>
 </div>
 
+<script>
+// The colour: the buttons in the corner, or the keys 1, 2 and 3.
+(() => {
+  const all = [...document.querySelectorAll('.try button')];
+  const pick = ink => { document.documentElement.style.setProperty('--ink', ink); all.forEach(b => b.setAttribute('aria-pressed', b.dataset.ink === ink)); };
+  all.forEach(b => b.addEventListener('click', () => pick(b.dataset.ink)));
+  addEventListener('keydown', e => { const b = all[+e.key - 1]; if (b && !e.metaKey && !e.ctrlKey && !e.altKey) pick(b.dataset.ink); });
+})();
+</script>
 <script>
 // The circle. It is switched on only for a mouse, and only when both layers
 // fit in the window; otherwise the page stays as it is written above.
