@@ -25,7 +25,8 @@
 :root {
   --px: calc(1rem / 16);
   --margin: clamp(calc(16 * var(--px)), 4vw, calc(22 * var(--px)));
-  --line: calc(20 * var(--px));   /* one line; all spacing is a multiple of it */
+  --line: calc(20 * var(--px));   /* one line in the lists; the spacing between blocks is a multiple of it */
+  --text-line: calc(22 * var(--px));   /* one line in the text and in the bottom block */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -46,7 +47,7 @@ body {
   padding: 0 var(--margin);
   background: #fff;
   color: #000;
-  font: 400 calc(20 * var(--px)) / var(--line) Helvetica, Arial, sans-serif;
+  font: 400 calc(20 * var(--px)) / var(--text-line) Helvetica, Arial, sans-serif;
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -65,7 +66,7 @@ a {
 
 main {
   order: 1;
-  padding: calc(var(--margin) - 4 * var(--px)) 0 calc(2 * var(--line));
+  padding: calc(var(--margin) - 4 * var(--px)) 0 calc(4 * var(--line));
 }
 
 /* The text is two thirds of the window wide. On a window too narrow for
@@ -77,27 +78,37 @@ main > p {
   max-width: 100%;
   text-wrap: pretty;
 }
-main > p + p { margin-top: var(--line); }
+main > p + p { margin-top: var(--text-line); }
 
-/* The lists are set smaller, on the same line height. Label left, names
-   right, 184 from the margin. If both cannot fit side by side (a very
-   narrow phone), the label moves above the names. */
+/* The lists are set smaller, on a line of 20. Label left, names right,
+   292 from the margin: room for the longest label. A name with a link
+   is underlined. */
 section {
   display: flex;
   flex-wrap: wrap;
   row-gap: var(--line);
   margin-top: calc(2 * var(--line));
   font-size: calc(14 * var(--px));
+  line-height: var(--line);
 }
 p + section { margin-top: calc(38 * var(--px)); }
-h2 { flex: 0 0 calc(184 * var(--px)); }
-ul { flex: 1 1 calc(150 * var(--px)); }
+h2 { flex: 0 0 calc(292 * var(--px)); }
+ul { flex: 1 1 0; min-width: 0; }
+/* On a phone the label takes the left half and may run over two lines.
+   On a very narrow phone it moves above the names. */
+@media (max-width: 30em) {
+  h2 { flex-basis: 50%; padding-right: 1em; }
+}
+@media (max-width: 21.25em) {
+  h2 { flex-basis: 100%; padding-right: 0; }
+  ul { flex-basis: 100%; }
+}
 
 /* The studio name and contact come first in the document, for search
    engines and screen readers, and are shown last: fixed to the bottom of
-   the window, on white, while the page scrolls underneath. Name, address
-   and the note on the first line, mail and phone on the second. On a
-   narrow screen each part moves to the next line as a whole. */
+   the window, on white, while the page scrolls underneath. Name and
+   address on the first line, mail and phone on the second. On a narrow
+   screen each part moves to the next line as a whole. */
 header {
   order: 2;
   margin-top: auto;
@@ -114,7 +125,7 @@ header::before {
   content: "";
   position: absolute;
   inset: auto 0 100%;
-  height: calc(2 * var(--line));
+  height: calc(4 * var(--line));
   background: linear-gradient(rgba(255, 255, 255, 0), #fff);
   pointer-events: none;
 }
@@ -126,8 +137,6 @@ address { display: contents; font-style: normal; }
 }
 .contact { flex-basis: 100%; }
 h1, .postal span, a { white-space: nowrap; }
-/* Only the note may break, and only where a phone is too narrow for it. */
-.postal .note { white-space: normal; }
 </style>
 </head>
 <body>
@@ -138,7 +147,6 @@ h1, .postal span, a { white-space: nowrap; }
     <span class="postal">
       <span>Værkstedvej 23</span>
       <span>2500 Valby</span>
-      <span class="note">(Part of Foreningen Værkstedvej 23)</span>
     </span>
     <span class="contact">
       <a href="mailto:mail@gustavrisager.studio">mail@gustavrisager.studio</a>
@@ -154,26 +162,34 @@ h1, .postal span, a { white-space: nowrap; }
   <section aria-labelledby="current">
     <h2 id="current">Currently working with</h2>
     <ul role="list">
-      <li>Reform</li>
-      <li>Artikel København</li>
-      <li>Blēo</li>
-      <li>Feld Projects</li>
+      <li><a href="https://www.reformcph.com/">Reform</a></li>
+      <li><a href="https://www.artikelkbh.com">Artikel København</a></li>
+      <li><a href="https://bleocollective.com/">Blēo</a></li>
+      <li><a href="https://feldprojects.com/">Feld</a></li>
       <li>Restaurant Tango</li>
-      <li>Space Between</li>
+      <li><a href="https://www.spacebetween.dk">Space Between</a></li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="part">
+    <h2 id="part">Part of Foreningen Værkstedvej 23 with</h2>
+    <ul role="list">
+      <li><a href="https://archivalstudies.net">Archival</a></li>
+      <li><a href="https://ardaaudio.dk">Arda Audio</a></li>
+      <li><a href="https://mssr.works">MSSR</a></li>
+      <li><a href="https://www.vestraworks.dk">Vestra Works</a></li>
     </ul>
   </section>
 
   <section aria-labelledby="past">
     <h2 id="past">Past work with</h2>
     <ul role="list">
-      <li>Kühl &amp; Han</li>
-      <li>Bonnetje</li>
-      <li>Common Seating</li>
-      <li>Saks Potts</li>
-      <li>Louis Poulsen</li>
-      <li>Freya Dalsjö</li>
-      <li>Wali Mohammed Barrech</li>
-      <li>Barlby Carlsson</li>
+      <li><a href="https://kuhlandhan.com">Kühl &amp; Han</a></li>
+      <li><a href="https://bonnetje-works.com">Bonnetje</a></li>
+      <li><a href="https://www.instagram.com/commonseating/">Common Seating</a></li>
+      <li><a href="https://www.instagram.com/sakspotts/">Saks Potts</a></li>
+      <li><a href="https://shop.walimohammedbarrech.com">Wali Mohammed Barrech</a></li>
+      <li><a href="https://barlbycarlsson.dk">Barlby Carlsson</a></li>
     </ul>
   </section>
 </main>
