@@ -95,15 +95,19 @@ body {
    script says. The pointer is hidden, except over a link, where it is the
    ordinary hand. */
 html.spot body { display: block; height: 100vh; min-height: 0; padding: 0; overflow: hidden; cursor: none; }
+/* Both layers have the same two halves. Left, at the top: one line (the
+   name and address in the white layer, mail and phone in the other). Right:
+   the words (the text in the white layer, the lists in the other). */
 html.spot .white, html.spot .black {
   position: fixed;
   inset: 0;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: start;
   padding: calc(var(--margin) - 3 * var(--px)) var(--margin) calc(var(--margin) - 6 * var(--px));
 }
-html.spot .lists { margin-top: 0; }
-html.spot .foot { margin-top: auto; padding-top: var(--line); }
+html.spot .foot { grid-area: 1 / 1; margin-top: 0; padding-top: 0; }
+html.spot .text, html.spot .lists { grid-area: 1 / 2; width: auto; margin-top: 0; }
 html.spot .black {
   background: var(--ink);
   color: #fff;
@@ -116,7 +120,7 @@ html.spot a { cursor: pointer; }
    around them, get 30 above as well. */
 html.spot a { position: relative; }
 html.spot a::before { content: ""; position: absolute; inset: -2px -30px; }
-html.spot .foot a::before { inset: -30px -6px -19px; }
+html.spot .foot a::before { inset: -19px -6px -30px; }
 html.spot .foot a:first-child::before { left: -25px; }
 html.spot .foot a:last-child::before { right: -30px; }
 </style>
@@ -192,8 +196,8 @@ html.spot .foot a:last-child::before { right: -30px; }
   };
   let on = false, away = true, at = {x: 0, y: 0}, to = {x: 0, y: 0}, frame = 0;
 
-  // Both layers fit when their bottom lines are still inside the window.
-  const fits = () => [...document.querySelectorAll('.foot')].every(f => f.getBoundingClientRect().bottom <= innerHeight + 0.5);
+  // Both layers fit when the text and the lists end inside the window.
+  const fits = () => [...document.querySelectorAll('.text, .lists')].every(f => f.getBoundingClientRect().bottom <= innerHeight + 0.5);
   const draw = () => { black.style.setProperty('--x', at.x + 'px'); black.style.setProperty('--y', at.y + 'px'); };
   // The circle closes a part of the distance to the pointer in each frame, so
   // it has a little weight. The part is reckoned from the time that has
