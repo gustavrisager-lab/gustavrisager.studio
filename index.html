@@ -81,13 +81,11 @@ body {
 .white, .black { display: contents; }
 .text { order: 1; }
 .lists { order: 2; margin: calc(2 * var(--line)) 0; }
-/* The bottom lines stay at the bottom of the screen while the
-   page scrolls behind them, with nothing in between: the name and address, and under them mail and
-   phone. --contact is the height of the mail and phone lines; the script
-   measures it, because they can take one line or two. */
-.white .foot, .black .foot { position: sticky; }
-.white .foot { order: 3; margin-top: auto; bottom: var(--contact, calc(var(--line) + var(--margin) - 6 * var(--px))); padding-top: calc(var(--line) / 2); }
-.black .foot { order: 4; bottom: 0; padding-bottom: calc(var(--margin) - 6 * var(--px)); }
+/* The bottom lines are ordinary text at the end of the page: the name and
+   address, and under them mail and phone. On a page shorter than the
+   screen they sit at the bottom of the screen. */
+.white .foot { order: 3; margin-top: auto; }
+.black .foot { order: 4; padding-bottom: calc(var(--margin) - 6 * var(--px)); }
 .foot { display: flex; flex-wrap: wrap; column-gap: 0.75em; }
 .foot > * { white-space: nowrap; }
 
@@ -117,7 +115,7 @@ html.spot .white, html.spot .black {
   align-content: start;
   padding: calc(var(--margin) - 3 * var(--px)) var(--margin) calc(var(--margin) - 6 * var(--px));
 }
-html.spot .white .foot, html.spot .black .foot { position: static; grid-area: 1 / 1; align-self: start; margin: 0; padding: 0; background: none; }   /* only as tall as its one line */
+html.spot .white .foot, html.spot .black .foot { grid-area: 1 / 1; align-self: start; margin: 0; padding: 0; }   /* only as tall as its one line */
 html.spot .text, html.spot .lists { grid-area: 1 / 2; width: auto; margin: 0; }
 html.spot .black {
   background: var(--ink);
@@ -244,11 +242,6 @@ html.spot .foot a:last-child::before { right: -30px; }
     const a = e.target.closest && e.target.closest('.black a');
     if (on && a) { away = false; const b = a.getBoundingClientRect(); go(b.left + b.width / 2, b.top + b.height / 2); }
   });
-  // The height of the mail and phone lines, for the fixed bottom lines on a phone.
-  const contact = document.querySelector('.black .foot');
-  const measure = () => root.style.setProperty('--contact', contact.getBoundingClientRect().height + 'px');
-  if (window.ResizeObserver) new ResizeObserver(measure).observe(contact);
-  measure();
   addEventListener('resize', mode);
   mouse.addEventListener('change', mode);
   mode();
