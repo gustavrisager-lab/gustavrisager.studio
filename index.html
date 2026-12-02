@@ -111,7 +111,7 @@ html.spot .text, html.spot .lists { grid-area: 1 / 2; width: auto; margin-top: 0
 html.spot .black {
   background: var(--ink);
   color: #fff;
-  clip-path: circle(50vh at var(--x, -100vh) var(--y, 50vh));
+  clip-path: circle(62.5vh at var(--x, -100vh) var(--y, 50vh));   /* a quarter larger than the window is tall */
 }
 html.spot a { cursor: pointer; }
 /* A link is easier to find than its letters: the hand comes on, and a press
@@ -191,7 +191,7 @@ html.spot .foot a:last-child::before { right: -30px; }
   // leaves over the edge the pointer left by, and comes in over the edge the
   // pointer enters by.
   const outside = (x, y) => {
-    const r = innerHeight / 2 + 20, d = [x, innerWidth - x, y, innerHeight - y], i = d.indexOf(Math.min(...d));
+    const r = innerHeight * 0.625 + 20, d = [x, innerWidth - x, y, innerHeight - y], i = d.indexOf(Math.min(...d));
     return [{x: -r, y}, {x: innerWidth + r, y}, {x, y: -r}, {x, y: innerHeight + r}][i];
   };
   let on = false, away = true, at = {x: 0, y: 0}, to = {x: 0, y: 0}, frame = 0;
