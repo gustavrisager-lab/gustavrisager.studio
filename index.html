@@ -81,11 +81,11 @@ body {
 .white, .black { display: contents; }
 .text { order: 1; }
 .lists { order: 2; margin: calc(2 * var(--line)) 0; }
-/* The bottom lines stay at the bottom of the screen, on white, while the
-   page scrolls under them: the name and address, and under them mail and
+/* The bottom lines stay at the bottom of the screen while the
+   page scrolls behind them, with nothing in between: the name and address, and under them mail and
    phone. --contact is the height of the mail and phone lines; the script
    measures it, because they can take one line or two. */
-.white .foot, .black .foot { position: sticky; background: #fff; }
+.white .foot, .black .foot { position: sticky; }
 .white .foot { order: 3; margin-top: auto; bottom: var(--contact, calc(var(--line) + var(--margin) - 6 * var(--px))); padding-top: calc(var(--line) / 2); }
 .black .foot { order: 4; bottom: 0; padding-bottom: calc(var(--margin) - 6 * var(--px)); }
 .foot { display: flex; flex-wrap: wrap; column-gap: 0.75em; }
