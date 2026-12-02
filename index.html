@@ -155,19 +155,20 @@ html.spot .black {
   color: #fff;
   clip-path: circle(75vh at var(--x, -150vh) var(--y, 50vh));   /* one and a half times as tall as the window */
 }
-/* The circle's shadows: three grey circles of the same size that follow it,
-   each a little later than the one before, lightest last. When the pointer
-   moves fast they are left behind for a moment where the circle has just
-   been, so its edge passes from black through grey to white. At rest they
-   lie hidden under it. The script makes them, so without it there are none. */
+/* The circle's shadow: one grey circle of the same size, left standing where
+   the black one was when it set off. It does not follow; it fades away on
+   the spot, evenly, and then the next one is left. Moving slowly, the
+   black circle barely uncovers it; moving fast, it is left in full view
+   for a moment. The script makes it, so without script there is none. */
 .echo { display: none; }
 html.spot .echo {
   display: block;
   position: fixed;
   inset: 0;
   pointer-events: none;
-  background: rgb(var(--tone) var(--tone) var(--tone));
-  background: color-mix(in srgb, var(--ink) var(--part), #fff);
+  background: #808080;
+  background: color-mix(in srgb, var(--ink) 50%, #fff);
+  opacity: var(--left, 0);
   clip-path: circle(75vh at var(--x, -150vh) var(--y, 50vh));
 }
 html.spot a { cursor: pointer; }
@@ -262,29 +263,27 @@ html.spot .foot a:last-child::before { right: -30px; }
   // it has a little weight. The part is reckoned from the time that has
   // passed, so it moves the same on a fast screen as on an ordinary one.
   const SOFT = 35;   // milliseconds; higher is heavier, 0 is locked to the pointer
-  const LATE = 85;   // milliseconds each shadow is behind the one before it
-  // The shadows, lightest first, so the darkest lies on top, just under the circle.
-  const echoes = [[25, 191], [50, 128], [75, 64]].map(([part, tone]) => {
-    const el = document.createElement('div');
-    el.className = 'echo'; el.setAttribute('aria-hidden', 'true');
-    el.style.setProperty('--part', part + '%'); el.style.setProperty('--tone', tone);
-    document.body.insertBefore(el, black);
-    return {el, x: 0, y: 0};
-  }).reverse();   // nearest the circle first: each follows the one before it
-  const place = (el, p) => { el.style.setProperty('--x', p.x + 'px'); el.style.setProperty('--y', p.y + 'px'); };
-  const gather = () => echoes.forEach(e => { e.x = at.x; e.y = at.y; place(e.el, e); });
+  const FADE = 320;   // milliseconds the shadow takes to fade away
+  const echo = document.createElement('div');
+  echo.className = 'echo'; echo.setAttribute('aria-hidden', 'true');
+  document.body.insertBefore(echo, black);
+  let left = 0, since = 0;   // how much of the shadow is left (1 to 0), and when it was set down
+  const gather = () => { left = 0; echo.style.setProperty('--left', 0); };
   let last = 0;
   const step = now => {
     const dt = Math.min(now - last, 50); last = now;
-    const k = calm.matches ? 1 : 1 - Math.exp(-dt / SOFT), late = calm.matches ? 1 : 1 - Math.exp(-dt / LATE);
+    const moving = Math.abs(to.x - at.x) + Math.abs(to.y - at.y) > 0.3;
+    // Set a new shadow down under the circle, where it stands now, once the last one is gone.
+    if (moving && left <= 0 && !calm.matches) {
+      echo.style.setProperty('--x', at.x + 'px'); echo.style.setProperty('--y', at.y + 'px');
+      since = now;
+    }
+    left = calm.matches ? 0 : Math.max(0, 1 - (now - since) / FADE);
+    echo.style.setProperty('--left', left.toFixed(3));
+    const k = calm.matches ? 1 : 1 - Math.exp(-dt / SOFT);
     at.x += (to.x - at.x) * k; at.y += (to.y - at.y) * k;
     draw();
-    let rest = Math.abs(to.x - at.x) + Math.abs(to.y - at.y), lead = at;
-    for (const e of echoes) {
-      e.x += (lead.x - e.x) * late; e.y += (lead.y - e.y) * late;
-      place(e.el, e); rest += Math.abs(lead.x - e.x) + Math.abs(lead.y - e.y); lead = e;
-    }
-    frame = rest > 0.3 ? requestAnimationFrame(step) : 0;
+    frame = moving || left > 0 ? requestAnimationFrame(step) : 0;
   };
   const go = (x, y) => { to = {x, y}; if (!frame) { last = performance.now() - 16; frame = requestAnimationFrame(step); } };
   // How far the short scroll has come, as a grey from white (top) to black.
