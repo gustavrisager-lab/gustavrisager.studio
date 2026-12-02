@@ -20,11 +20,11 @@
 /* Every number below is the pixel value from the Figma design, drawn on
    a frame 1440 wide. --px is one pixel at the reader's default text
    size, so the page follows their browser setting instead of overriding
-   it. The page margin is 44 on a wide window and shrinks with the
-   window, down to 16 on a phone. */
+   it. The page margin is 22 (half the 44 of the drawing) and 16 on a
+   phone. */
 :root {
   --px: calc(1rem / 16);
-  --margin: clamp(calc(16 * var(--px)), 4vw, calc(44 * var(--px)));
+  --margin: clamp(calc(16 * var(--px)), 4vw, calc(22 * var(--px)));
   --line: calc(20 * var(--px));   /* one line; all spacing is a multiple of it */
 }
 
@@ -68,12 +68,13 @@ main {
   padding: calc(var(--margin) - 4 * var(--px)) 0 calc(2 * var(--line));
 }
 
-/* The text is two thirds of the 1440 frame wide and never wider, so the
-   lines stay readable on a large screen. One empty line between
-   paragraphs. "pretty" keeps a single word from being left alone on a
-   last line, in browsers that support it. */
+/* The text is two thirds of the window wide. On a window too narrow for
+   that to read well it takes up to 720 instead, and on a phone the full
+   width. One empty line between paragraphs. "pretty" keeps a single word
+   from being left alone on a last line, in browsers that support it. */
 main > p {
-  max-width: calc(960 * var(--px));
+  width: max(66.667vw, min(100%, calc(720 * var(--px))));
+  max-width: 100%;
   text-wrap: pretty;
 }
 main > p + p { margin-top: var(--line); }
@@ -94,9 +95,9 @@ ul { flex: 1 1 calc(150 * var(--px)); }
 
 /* The studio name and contact come first in the document, for search
    engines and screen readers, and are shown last: fixed to the bottom of
-   the window, on white, while the page scrolls underneath. Name and
-   address on the first line, mail and phone on the second. On a narrow
-   screen each part moves to the next line as a whole. */
+   the window, on white, while the page scrolls underneath. Name, address
+   and the note on the first line, mail and phone on the second. On a
+   narrow screen each part moves to the next line as a whole. */
 header {
   order: 2;
   margin-top: auto;
@@ -125,6 +126,8 @@ address { display: contents; font-style: normal; }
 }
 .contact { flex-basis: 100%; }
 h1, .postal span, a { white-space: nowrap; }
+/* Only the note may break, and only where a phone is too narrow for it. */
+.postal .note { white-space: normal; }
 </style>
 </head>
 <body>
@@ -135,6 +138,7 @@ h1, .postal span, a { white-space: nowrap; }
     <span class="postal">
       <span>Værkstedvej 23</span>
       <span>2500 Valby</span>
+      <span class="note">(Part of Foreningen Værkstedvej 23)</span>
     </span>
     <span class="contact">
       <a href="mailto:mail@gustavrisager.studio">mail@gustavrisager.studio</a>
