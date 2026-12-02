@@ -121,6 +121,15 @@ html.spot .black {
   clip-path: circle(50vh at var(--x, -100vh) var(--y, 50vh));
 }
 html.spot a { cursor: pointer; }
+/* A link is easier to find than its letters: the hand comes on, and a press
+   counts, 30 to the left and right of a name. Above and below, a name's
+   field ends where its neighbours' begin; mail and phone, which have room
+   around them, get 30 above as well. */
+html.spot a { position: relative; }
+html.spot a::before { content: ""; position: absolute; inset: -2px -30px; }
+html.spot .foot a::before { inset: -30px -6px -19px; }
+html.spot .foot a:first-child::before { left: -25px; }
+html.spot .foot a:last-child::before { right: -30px; }
 </style>
 </head>
 <body>
