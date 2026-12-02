@@ -153,7 +153,22 @@ html.spot .text, html.spot .lists { grid-area: 1 / 2; width: auto; margin: 0; pa
 html.spot .black {
   background: var(--ink);
   color: #fff;
-  clip-path: circle(62.5vh at var(--x, -100vh) var(--y, 50vh));   /* a quarter larger than the window is tall */
+  clip-path: circle(75vh at var(--x, -150vh) var(--y, 50vh));   /* one and a half times as tall as the window */
+}
+/* The circle's shadows: three grey circles of the same size that follow it,
+   each a little later than the one before, lightest last. When the pointer
+   moves fast they are left behind for a moment where the circle has just
+   been, so its edge passes from black through grey to white. At rest they
+   lie hidden under it. The script makes them, so without it there are none. */
+.echo { display: none; }
+html.spot .echo {
+  display: block;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: rgb(var(--tone) var(--tone) var(--tone));
+  background: color-mix(in srgb, var(--ink) var(--part), #fff);
+  clip-path: circle(75vh at var(--x, -150vh) var(--y, 50vh));
 }
 html.spot a { cursor: pointer; }
 /* A link is easier to find than its letters: the hand comes on, and a press
@@ -233,7 +248,7 @@ html.spot .foot a:last-child::before { right: -30px; }
   // leaves over the edge the pointer left by, and comes in over the edge the
   // pointer enters by.
   const outside = (x, y) => {
-    const r = innerHeight * 0.625 + 20, d = [x, innerWidth - x, y, innerHeight - y], i = d.indexOf(Math.min(...d));
+    const r = innerHeight * 0.75 + 20, d = [x, innerWidth - x, y, innerHeight - y], i = d.indexOf(Math.min(...d));
     return [{x: -r, y}, {x: innerWidth + r, y}, {x, y: -r}, {x, y: innerHeight + r}][i];
   };
   let on = false, away = true, at = {x: 0, y: 0}, to = {x: 0, y: 0}, frame = 0;
@@ -247,13 +262,29 @@ html.spot .foot a:last-child::before { right: -30px; }
   // it has a little weight. The part is reckoned from the time that has
   // passed, so it moves the same on a fast screen as on an ordinary one.
   const SOFT = 35;   // milliseconds; higher is heavier, 0 is locked to the pointer
+  const LATE = 85;   // milliseconds each shadow is behind the one before it
+  // The shadows, lightest first, so the darkest lies on top, just under the circle.
+  const echoes = [[25, 191], [50, 128], [75, 64]].map(([part, tone]) => {
+    const el = document.createElement('div');
+    el.className = 'echo'; el.setAttribute('aria-hidden', 'true');
+    el.style.setProperty('--part', part + '%'); el.style.setProperty('--tone', tone);
+    document.body.insertBefore(el, black);
+    return {el, x: 0, y: 0};
+  }).reverse();   // nearest the circle first: each follows the one before it
+  const place = (el, p) => { el.style.setProperty('--x', p.x + 'px'); el.style.setProperty('--y', p.y + 'px'); };
+  const gather = () => echoes.forEach(e => { e.x = at.x; e.y = at.y; place(e.el, e); });
   let last = 0;
   const step = now => {
-    const k = calm.matches ? 1 : 1 - Math.exp(-Math.min(now - last, 50) / SOFT);
-    last = now;
+    const dt = Math.min(now - last, 50); last = now;
+    const k = calm.matches ? 1 : 1 - Math.exp(-dt / SOFT), late = calm.matches ? 1 : 1 - Math.exp(-dt / LATE);
     at.x += (to.x - at.x) * k; at.y += (to.y - at.y) * k;
     draw();
-    frame = Math.abs(to.x - at.x) + Math.abs(to.y - at.y) > 0.3 ? requestAnimationFrame(step) : 0;
+    let rest = Math.abs(to.x - at.x) + Math.abs(to.y - at.y), lead = at;
+    for (const e of echoes) {
+      e.x += (lead.x - e.x) * late; e.y += (lead.y - e.y) * late;
+      place(e.el, e); rest += Math.abs(lead.x - e.x) + Math.abs(lead.y - e.y); lead = e;
+    }
+    frame = rest > 0.3 ? requestAnimationFrame(step) : 0;
   };
   const go = (x, y) => { to = {x, y}; if (!frame) { last = performance.now() - 16; frame = requestAnimationFrame(step); } };
   // How far the short scroll has come, as a grey from white (top) to black.
@@ -275,14 +306,14 @@ html.spot .foot a:last-child::before { right: -30px; }
     root.classList.toggle('fade', !now);
     if (!now && !fitsAbove()) root.classList.remove('fade');
     shade();
-    if (now && !on) { away = true; at = outside(innerWidth, innerHeight / 2); to = {...at}; draw(); }
+    if (now && !on) { away = true; at = outside(innerWidth, innerHeight / 2); to = {...at}; draw(); gather(); }
     on = now;
   };
 
   // Follow the pointer everywhere, also across the links.
   addEventListener('pointermove', e => {
     if (!on || e.pointerType !== 'mouse') return;
-    if (away) { away = false; at = outside(e.clientX, e.clientY); }
+    if (away) { away = false; at = outside(e.clientX, e.clientY); gather(); }
     go(e.clientX, e.clientY);
   });
   // When the pointer leaves the page, follow it out.
