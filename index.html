@@ -155,22 +155,6 @@ html.spot .black {
   color: #fff;
   clip-path: circle(75vh at var(--x, -150vh) var(--y, 50vh));   /* one and a half times as tall as the window */
 }
-/* The circle's shadow: one grey circle of the same size, left standing where
-   the black one was when it set off. It does not follow; it fades away on
-   the spot, evenly, and then the next one is left. Moving slowly, the
-   black circle barely uncovers it; moving fast, it is left in full view
-   for a moment. The script makes it, so without script there is none. */
-.echo { display: none; }
-html.spot .echo {
-  display: block;
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background: #a6a6a6;
-  background: color-mix(in srgb, var(--ink) 35%, #fff);
-  opacity: var(--left, 0);
-  clip-path: circle(75vh at var(--x, -150vh) var(--y, 50vh));
-}
 html.spot a { cursor: pointer; }
 /* A link is easier to find than its letters: the hand comes on, and a press
    counts, 30 to the left and right of a name. Above and below, a name's
@@ -263,27 +247,13 @@ html.spot .foot a:last-child::before { right: -30px; }
   // it has a little weight. The part is reckoned from the time that has
   // passed, so it moves the same on a fast screen as on an ordinary one.
   const SOFT = 35;   // milliseconds; higher is heavier, 0 is locked to the pointer
-  const FADE = 1000;   // milliseconds the shadow takes to fade away
-  const echo = document.createElement('div');
-  echo.className = 'echo'; echo.setAttribute('aria-hidden', 'true');
-  document.body.insertBefore(echo, black);
-  let left = 0, since = 0;   // how much of the shadow is left (1 to 0), and when it was set down
-  const gather = () => { left = 0; echo.style.setProperty('--left', 0); };
   let last = 0;
   const step = now => {
-    const dt = Math.min(now - last, 50); last = now;
-    const moving = Math.abs(to.x - at.x) + Math.abs(to.y - at.y) > 0.3;
-    // Set a new shadow down under the circle, where it stands now, once the last one is gone.
-    if (moving && left <= 0 && !calm.matches) {
-      echo.style.setProperty('--x', at.x + 'px'); echo.style.setProperty('--y', at.y + 'px');
-      since = now;
-    }
-    left = calm.matches ? 0 : Math.max(0, 1 - (now - since) / FADE);
-    echo.style.setProperty('--left', left.toFixed(3));
-    const k = calm.matches ? 1 : 1 - Math.exp(-dt / SOFT);
+    const k = calm.matches ? 1 : 1 - Math.exp(-Math.min(now - last, 50) / SOFT);
+    last = now;
     at.x += (to.x - at.x) * k; at.y += (to.y - at.y) * k;
     draw();
-    frame = moving || left > 0 ? requestAnimationFrame(step) : 0;
+    frame = Math.abs(to.x - at.x) + Math.abs(to.y - at.y) > 0.3 ? requestAnimationFrame(step) : 0;
   };
   const go = (x, y) => { to = {x, y}; if (!frame) { last = performance.now() - 16; frame = requestAnimationFrame(step); } };
   // How far the short scroll has come, as a grey from white (top) to black.
@@ -305,14 +275,14 @@ html.spot .foot a:last-child::before { right: -30px; }
     root.classList.toggle('fade', !now);
     if (!now && !fitsAbove()) root.classList.remove('fade');
     shade();
-    if (now && !on) { away = true; at = outside(innerWidth, innerHeight / 2); to = {...at}; draw(); gather(); }
+    if (now && !on) { away = true; at = outside(innerWidth, innerHeight / 2); to = {...at}; draw(); }
     on = now;
   };
 
   // Follow the pointer everywhere, also across the links.
   addEventListener('pointermove', e => {
     if (!on || e.pointerType !== 'mouse') return;
-    if (away) { away = false; at = outside(e.clientX, e.clientY); gather(); }
+    if (away) { away = false; at = outside(e.clientX, e.clientY); }
     go(e.clientX, e.clientY);
   });
   // When the pointer leaves the page, follow it out.
