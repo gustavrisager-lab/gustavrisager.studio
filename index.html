@@ -153,7 +153,15 @@ html.spot .text, html.spot .lists { grid-area: 1 / 2; width: auto; margin: 0; pa
 html.spot .black {
   background: var(--ink);
   color: #fff;
-  clip-path: circle(75vh at var(--x, -150vh) var(--y, 50vh));   /* one and a half times as tall as the window */
+  /* The circle, one and a half times as tall as the window, with a blurred
+     edge: what a blur of 400 does to a circle in Figma. Half black at the
+     circle's own edge, fully black 400 inside it, gone 400 outside it. */
+  --r: 75vh;
+  --shape: radial-gradient(circle at var(--x, -300vh) var(--y, 50vh),
+    #000 calc(var(--r) - 400px), rgb(0 0 0 / 0.84) calc(var(--r) - 200px), rgb(0 0 0 / 0.5) var(--r),
+    rgb(0 0 0 / 0.16) calc(var(--r) + 200px), transparent calc(var(--r) + 400px));
+  -webkit-mask-image: var(--shape);
+  mask-image: var(--shape);
 }
 html.spot a { cursor: pointer; }
 /* A link is easier to find than its letters: the hand comes on, and a press
@@ -234,7 +242,7 @@ html.spot .foot a:last-child::before { right: -30px; }
   // leaves over the edge the pointer left by, and comes in over the edge the
   // pointer enters by.
   const outside = (x, y) => {
-    const r = innerHeight * 0.75 + 20, d = [x, innerWidth - x, y, innerHeight - y], i = d.indexOf(Math.min(...d));
+    const r = innerHeight * 0.75 + 420, d = [x, innerWidth - x, y, innerHeight - y], i = d.indexOf(Math.min(...d));
     return [{x: -r, y}, {x: innerWidth + r, y}, {x, y: -r}, {x, y: innerHeight + r}][i];
   };
   let on = false, away = true, at = {x: 0, y: 0}, to = {x: 0, y: 0}, frame = 0;
